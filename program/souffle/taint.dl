@@ -1,0 +1,50 @@
+.decl a(x:number, y:number, i:number)
+.input a
+
+.decl call_i(x:number, y:number, i: number)
+.input call_i
+
+.decl ret_i(x:number, y:number, i: number)
+.input ret_i
+
+
+.decl ids(x:number)
+.output ids
+
+.decl A(x:number, y:number, i:number)
+.output A
+
+.decl B(x:number, y:number, i:number)
+.output B
+
+.decl S(x:number, y:number, i:number)
+.output S
+
+.decl P(x:number, y:number, i:number)
+.output P
+
+.decl CA_i(x:number, y:number, i: number)
+.output CA_i
+
+
+ids(x) :- a(x, _, 0).
+ids(x) :- a(_, x, 0).
+ids(x) :- call_i(x, _, _).
+ids(x) :- call_i(_, x, _).
+ids(x) :- ret_i(x, _, _).
+ids(x) :- ret_i(_, x, _).
+
+A(x, x, 0) :- ids(x).
+A(x, y, 0) :- A(x, z, _), A(z, y, _).
+A(x, y, 0) :- a(x, y, _).
+A(x, y, 0) :- CA_i(x, m, i), ret_i(m, y, i).
+CA_i(x, y, i) :- call_i(x, m, i), A(m, y, _).
+
+
+P(x, x, 0) :- ids(x).
+P(x, y, 0) :- A(x, z, _), P(z, y, _).
+P(x, y, 0) :- ret_i(x, z, _), P(z, y, _).
+
+S(x, y, 0) :- P(x, y, _).
+S(x, y, 0) :- S(x, z, _), A(z, y, _).
+S(x, y, 0) :- S(x, z, _), call_i(z, y, _).

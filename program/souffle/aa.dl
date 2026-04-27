@@ -1,0 +1,51 @@
+.decl a(x:number, y:number, i:number)
+.input a
+.decl abar(x:number, y:number, i:number)
+.input abar
+.decl d(x:number, y:number, i:number)
+.input d
+.decl dbar(x:number, y:number, i:number)
+.input dbar
+.decl f_i(x:number, y:number, i:number)
+.input f_i
+.decl fbar_i(x:number, y:number, i:number)
+.input fbar_i
+
+.decl M(x:number, y:number, i:number)
+.output M
+.decl V(x:number, y:number, i:number)
+.output V
+.decl A(x:number, y:number, i:number)
+.output A
+.decl Abar(x:number, y:number, i:number)
+.output Abar
+.decl FV_i(x:number, y:number, i:number)
+.output FV_i
+.decl DV(x:number, y:number, i:number)
+.output DV
+
+.decl ids(x:number)
+.output ids
+
+ids(x) :- a(x, _, _).
+ids(x) :- abar(x, _, _).
+ids(x) :- d(x, _, _).
+ids(x) :- dbar(x, _, _).
+ids(x) :- f_i(x, _, _).
+ids(x) :- fbar_i(x, _, _).
+
+DV(x, y, 0) :- dbar(x, w, _), V(w, y, _).
+M(x, y, 0) :- DV(x, z, _), d(z, y, _).
+
+FV_i(x, y, i) :- fbar_i(x, z, i), V(z, y, _).
+V(x, y, 0) :- FV_i(x, z, i), f_i(z, y, i).
+V(x, x, 0) :- ids(x).
+V(x, y, 0) :- M(x, y, _).
+V(x, y, 0) :- Abar(x, z, _), V(z, y, _).
+V(x, y, 0) :- V(x, z, _), A(z, y, _).
+
+A(x, y, 0) :- a(x, z, _), M(z, y, _).
+A(x, y, 0) :- a(x, y, _).
+
+Abar(x, y, 0) :- M(x, z, _), abar(z, y, _).
+Abar(x, y, 0) :- abar(x, y, _).

@@ -1,0 +1,55 @@
+.decl a(x:number, y:number, i:number)
+.input a
+.decl ra(x:number, y:number, i:number)
+.input ra
+
+.decl new(x:number, y:number, i:number)
+.input new
+.decl rnew(x:number, y:number, i:number)
+.input rnew
+
+.decl load_i(x:number, y:number, i:number)
+.input load_i
+.decl rload_i(x:number, y:number, i:number)
+.input rload_i
+
+.decl store_i(x:number, y:number, i:number)
+.input store_i
+.decl rstore_i(x:number, y:number, i:number)
+.input rstore_i
+
+.decl FlowsTo(x:number, y:number, i:number)
+.output FlowsTo
+.decl RFlowsTo(x:number, y:number, i:number)
+.output RFlowsTo
+
+.decl Assign(x:number, y:number, i:number)
+.output Assign
+.decl RAssign(x:number, y:number, i:number)
+.output RAssign
+
+.decl Alias(x:number, y:number, i:number)
+.output Alias
+
+.decl SA_i(x:number, y:number, i:number)
+.output SA_i
+.decl RSA_i(x:number, y:number, i:number)
+.output RSA_i
+
+
+FlowsTo(x, y, 0) :- new(x, y, _).
+RFlowsTo(x, y, 0) :- rnew(x, y, _).
+
+FlowsTo(x, y, 0) :- FlowsTo(x, z, _), Assign(z, y, _).
+RFlowsTo(x, y, 0) :- RAssign(x, z, _), RFlowsTo(z, y, _).
+
+Assign(x, y, 0) :- a(x, y, _).
+RAssign(x, y, 0) :- ra(x, y, _).
+
+SA_i(x, y, i) :- store_i(x, z, i), Alias(z, y, _).
+Assign(x, y, 0) :- SA_i(x, z, i), load_i(z, y, i).
+
+RSA_i(x, y, i) :- Alias(x, z, _), rstore_i(z, y, i).
+RAssign(x, y, 0) :- rload_i(x, z, i), RSA_i(z, y, i).
+
+Alias(x, y, 0) :- RFlowsTo(x, z, _), FlowsTo(z, y, _).
